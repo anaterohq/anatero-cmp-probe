@@ -1,0 +1,9 @@
+name: A deep link opens a lamp, and Home comes back
+steps:
+  - navigate: lantern://lamps/hall
+  - waitForElement: { id: lamp_screen_power_switch }
+  - getCurrentRoute: { is: Lamp }
+  - getBackStack
+  - pressHome
+  - getCurrentRoute: { is: Lamps }
+  - assertNotVisible: { id: lamp_screen_power_switch }

@@ -1,0 +1,20 @@
+{
+  "dir": "Samples/Lantern",
+  "name": "Lantern",
+  "package": "../..",
+  "targets": [
+    {
+      "name": "Lantern",
+      "kind": "app",
+      "folder": "Lantern",
+      "bundleId": "com.anatero.samples.lantern",
+      "products": [
+        "AnateroProbe"
+      ],
+      "settings": {
+        "INFOPLIST_FILE": "Lantern-Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Lantern"
+      }
+    }
+  ]
+}

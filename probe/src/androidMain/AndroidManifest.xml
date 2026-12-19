@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in com.anatero.cmp:probe, which debug builds take: release builds take probe-noop, with none of this. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Probe's server listens on the device's 127.0.0.1, reached through adb forward. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <!-- Off until armSystemAccess turns it on through adb: it reads and acts outside the app (the system tools). -->
+        <service
+            android:name="com.anatero.cmp.probe.ProbeAccessibilityService"
+            android:exported="true"
+            android:label="@string/anatero_probe_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/anatero_probe_accessibility" />
+        </service>
+    </application>
+</manifest>

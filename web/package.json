@@ -1,0 +1,50 @@
+{
+  "name": "@anatero/probe-web",
+  "version": "1.0.0",
+  "description": "Lets an agent see and drive a running web app (React first) with probe: the current screen, the back stack, screen views, analytics events and state. Debug builds only.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anaterohq/anatero-cmp-probe.git",
+    "directory": "web"
+  },
+  "homepage": "https://github.com/anaterohq/anatero-cmp-probe/tree/main/web#readme",
+  "bugs": "https://github.com/anaterohq/anatero-cmp-probe/issues",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./noop": {
+      "types": "./dist/noop.d.ts",
+      "default": "./dist/noop.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "jsdom": "^25.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -1,0 +1,34 @@
+name: Switch a lamp on, get a reminder, add a lamp
+steps:
+  - getCurrentRoute: { is: Lamps }
+  - waitForState: { viewModel: Lamps, fields: { lamps.count: 3 } }
+  - tap: { id: lamps_screen_porch_row }
+    name: Open the porch lamp
+  - waitForElement: { id: lamp_screen_power_switch }
+  - getCurrentRoute: { is: Lamp }
+  - dumpScreenViews: { last: Lamp }
+  - getToggleState: { id: lamp_screen_power_switch, is: off }
+  - tap: { id: lamp_screen_power_switch }
+    name: Switch it on
+  - getToggleState: { id: lamp_screen_power_switch, is: on }
+  - waitForState: { viewModel: Lamp, fields: { lamp.on: true } }
+  - tap: { id: lamp_screen_remind_button }
+    name: Ask for a reminder
+  - systemWaitFor: { role: button, name: Allow }
+  - systemAcceptDialog: {}
+    name: Allow notifications
+  - waitForElement: { id: lamp_screen_reminder_text }
+  - assertVisible: Reminder set
+  - getState: { viewModel: Lamp, field: reminder, is: set }
+  - pressBack
+  - getCurrentRoute: { is: Lamps }
+  - waitForState: { viewModel: Lamps, fields: { lamps.count: 3 } }
+  - tap: { id: lamps_screen_add_button }
+    name: Add a lamp
+  - getCurrentRoute: { is: AddLamp }
+  - setText: { into: { id: add_lamp_screen_name_text_field }, text: Garden }
+  - tap: { id: add_lamp_screen_save_button }
+  - waitForState: { viewModel: Lamps, fields: { lamps.count: 4 } }
+  - assertVisible: { id: lamps_screen_garden_row }
+  - getCurrentRoute: { is: Lamps }
+  - getScreenshot: lamps

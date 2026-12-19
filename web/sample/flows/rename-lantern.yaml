@@ -1,0 +1,32 @@
+name: Rename and light a lantern
+sizes: [wide, phone]
+open: /
+steps:
+  - waitForElement: { id: home_screen_title }
+  - getCurrentRoute: { is: Home }
+  - dumpScreenViews: { last: Home }
+  - getState: { viewModel: HomeState, fields: { lanterns: 24, lit: 8 } }
+  - tap: { id: home_screen_lantern_2 }
+    name: Open Harbor lantern
+  - getCurrentRoute: { is: Lantern }
+  - getState: { viewModel: LanternState, fields: { name: Harbor lantern, lit: false, dirty: false } }
+  - setText: { into: { id: lantern_screen_name_field }, text: Quay lantern }
+  - getToggleState: { id: lantern_screen_lit_checkbox, is: off }
+  - tap: { id: lantern_screen_lit_checkbox }
+  - getToggleState: { id: lantern_screen_lit_checkbox, is: on }
+  - waitForState: { viewModel: LanternState, fields: { name: Quay lantern, lit: true, dirty: true } }
+  - tap: { role: button, name: Save }
+  - getCurrentRoute: { is: Home }
+  - assertVisible: { text: Quay lantern · lit }
+  - assertNotVisible: { text: Harbor lantern }
+  - tap: { id: home_screen_about_link }
+    name: Open About, below the fold
+  - getCurrentRoute: { is: About }
+  - dumpScreenViews: { last: About }
+  - pressBack
+  - getCurrentRoute: { is: Home }
+  - navigate: /lanterns/3
+  - assertVisible: { role: heading, name: Ridge lantern }
+  - pressHome
+  - getCurrentRoute: { is: Home }
+  - getScreenshot: home

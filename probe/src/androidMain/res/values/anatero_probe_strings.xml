@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anatero_probe_accessibility_label">Probe</string>
+    <string name="anatero_probe_accessibility_description">Lets probe, the end-to-end test tool in this debug build, read and tap what is outside the app: permission dialogs, notifications and other apps. Debug builds only.</string>
+</resources>

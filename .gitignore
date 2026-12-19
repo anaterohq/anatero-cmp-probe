@@ -1,0 +1,17 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+local.properties
+*.iml
+.DS_Store
+node_modules/
+dist/
+dist-probe/
+# iOS
+ios/.build/
+ios/.swiftpm/
+xcuserdata/
+ios/Samples/*/build/
+ios/Samples/*/probe/out/
+web/*.tgz

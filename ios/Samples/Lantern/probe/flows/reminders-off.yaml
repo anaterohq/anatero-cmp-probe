@@ -1,0 +1,9 @@
+name: Saying no to notifications turns reminders off
+open: /
+steps:
+  - tap: { id: lamps_screen_hall_row }
+  - tap: { id: lamp_screen_remind_button }
+  - systemWaitFor: { role: button, name: Don’t Allow }
+  - systemDismissDialog: {}
+  - waitForState: { viewModel: Lamp, fields: { reminder: denied } }
+  - assertVisible: Reminders are off

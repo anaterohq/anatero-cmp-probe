@@ -1,0 +1,23 @@
+name: Light the lamps at an hour, on the UIKit screen
+steps:
+  - tap: { id: lamps_screen_schedule_button }
+    name: Open the schedule
+  - waitForElement: { id: schedule_screen_dusk_switch }
+  - getCurrentRoute: { is: Schedule }
+  - dumpScreenViews: { last: Schedule }
+  - getToggleState: { id: schedule_screen_dusk_switch, is: on }
+  - getState: { viewModel: Schedule, field: atDusk, is: true }
+  - tap: { id: schedule_screen_dusk_switch }
+    name: Turn dusk off
+  - getToggleState: { id: schedule_screen_dusk_switch, is: off }
+  - setText: { into: { id: schedule_screen_hour_text_field }, text: "19:00" }
+  - waitForState: { viewModel: Schedule, fields: { atDusk: false, hour: "19:00" } }
+  - pressKey: Enter
+  - tap: { id: schedule_screen_save_button }
+  - waitForState: { viewModel: Schedule, fields: { saved: Lights at 19:00 } }
+  - assertVisible: { id: schedule_screen_status_text, text: Lights at 19:00 }
+  - getBackStack
+  - pressBack
+  - getCurrentRoute: { is: Lamps }
+  - assertNotVisible: { id: schedule_screen_dusk_switch }
+  - getScreenshot: back-from-schedule

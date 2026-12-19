@@ -1,0 +1,23 @@
+# A dialog and a menu over a screen: on Android each is a window of its own, which probe reads and taps like the screen.
+name: Keep or discard a lantern's changes
+steps:
+  - waitForElement: { id: home_screen_title }
+  - tap: { id: home_screen_lantern_3 }
+  - setText: { into: { id: lantern_screen_name_field }, text: Summit lantern }
+  - tap: { id: lantern_screen_back_button }
+    name: Back, with a change unsaved
+  - waitForElement: { text: "Discard your changes?" }
+  - getScreenshot: discard-dialog
+  - tap: { id: discard_dialog_keep_button }
+  - assertNotVisible: { text: "Discard your changes?" }
+  - waitForState: { viewModel: LanternState, fields: { name: Summit lantern, dirty: true } }
+  - tap: { id: lantern_screen_more_button }
+    name: Open the menu, a popup
+  - tap: { id: lantern_menu_reset_item }
+  - waitForState: { viewModel: LanternState, fields: { name: Ridge lantern, dirty: false } }
+  - setText: { into: { id: lantern_screen_name_field }, text: Summit lantern }
+  - tap: { id: lantern_screen_back_button }
+  - tap: { id: discard_dialog_discard_button }
+  - getCurrentRoute: { is: Home }
+  - assertVisible: { text: Ridge lantern }
+  - assertNotVisible: { text: Summit lantern }

@@ -1,0 +1,16 @@
+{
+  "dir": "Runner",
+  "name": "ProbeRunner",
+  "package": "..",
+  "targets": [
+    {
+      "name": "ProbeRunner",
+      "kind": "uitest",
+      "folder": "ProbeRunner",
+      "bundleId": "com.anatero.probe.runner",
+      "products": [
+        "AnateroProbeKit"
+      ]
+    }
+  ]
+}

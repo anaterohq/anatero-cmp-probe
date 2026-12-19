@@ -1,0 +1,74 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.anatero.cmp:probe>
+abstract interface com.anatero.cmp.probe/Probe { // com.anatero.cmp.probe/Probe|null[0]
+    abstract val enabled // com.anatero.cmp.probe/Probe.enabled|{}enabled[0]
+        abstract fun <get-enabled>(): kotlin/Boolean // com.anatero.cmp.probe/Probe.enabled.<get-enabled>|<get-enabled>(){}[0]
+    abstract val viewModels // com.anatero.cmp.probe/Probe.viewModels|{}viewModels[0]
+        abstract fun <get-viewModels>(): com.anatero.cmp.probe/ProbeViewModels // com.anatero.cmp.probe/Probe.viewModels.<get-viewModels>|<get-viewModels>(){}[0]
+
+    abstract fun log(kotlin/String) // com.anatero.cmp.probe/Probe.log|log(kotlin.String){}[0]
+    abstract fun reportEvent(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/Any?>, kotlin/Boolean) // com.anatero.cmp.probe/Probe.reportEvent|reportEvent(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.Any?>;kotlin.Boolean){}[0]
+    abstract fun reportNavigation(kotlin.collections/List<com.anatero.cmp.probe/ProbeRoute>) // com.anatero.cmp.probe/Probe.reportNavigation|reportNavigation(kotlin.collections.List<com.anatero.cmp.probe.ProbeRoute>){}[0]
+    abstract fun reportScreens(kotlin.collections/List<com.anatero.cmp.probe/ProbeScreen>) // com.anatero.cmp.probe/Probe.reportScreens|reportScreens(kotlin.collections.List<com.anatero.cmp.probe.ProbeScreen>){}[0]
+}
+
+abstract interface com.anatero.cmp.probe/ProbeViewModels { // com.anatero.cmp.probe/ProbeViewModels|null[0]
+    abstract fun cleared(kotlin/Any) // com.anatero.cmp.probe/ProbeViewModels.cleared|cleared(kotlin.Any){}[0]
+    abstract fun created(kotlin/Any, kotlin/Any?) // com.anatero.cmp.probe/ProbeViewModels.created|created(kotlin.Any;kotlin.Any?){}[0]
+    abstract fun loadStarted(kotlin/Any) // com.anatero.cmp.probe/ProbeViewModels.loadStarted|loadStarted(kotlin.Any){}[0]
+    abstract fun loadStopped(kotlin/Any, kotlin/Throwable?) // com.anatero.cmp.probe/ProbeViewModels.loadStopped|loadStopped(kotlin.Any;kotlin.Throwable?){}[0]
+    abstract fun state(kotlin/Any, kotlin/Any?, kotlin/Any?) // com.anatero.cmp.probe/ProbeViewModels.state|state(kotlin.Any;kotlin.Any?;kotlin.Any?){}[0]
+}
+
+final class com.anatero.cmp.probe/ProbeApp { // com.anatero.cmp.probe/ProbeApp|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/String? = ..., kotlin/Function0<kotlin/Unit>? = ..., kotlin/Function0<kotlin/Unit>? = ..., kotlin/Int = ...) // com.anatero.cmp.probe/ProbeApp.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.Function0<kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;kotlin.Int){}[0]
+
+    final val homeAddress // com.anatero.cmp.probe/ProbeApp.homeAddress|{}homeAddress[0]
+        final fun <get-homeAddress>(): kotlin/String? // com.anatero.cmp.probe/ProbeApp.homeAddress.<get-homeAddress>|<get-homeAddress>(){}[0]
+    final val name // com.anatero.cmp.probe/ProbeApp.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.anatero.cmp.probe/ProbeApp.name.<get-name>|<get-name>(){}[0]
+    final val onBack // com.anatero.cmp.probe/ProbeApp.onBack|{}onBack[0]
+        final fun <get-onBack>(): kotlin/Function0<kotlin/Unit>? // com.anatero.cmp.probe/ProbeApp.onBack.<get-onBack>|<get-onBack>(){}[0]
+    final val onHome // com.anatero.cmp.probe/ProbeApp.onHome|{}onHome[0]
+        final fun <get-onHome>(): kotlin/Function0<kotlin/Unit>? // com.anatero.cmp.probe/ProbeApp.onHome.<get-onHome>|<get-onHome>(){}[0]
+    final val port // com.anatero.cmp.probe/ProbeApp.port|{}port[0]
+        final fun <get-port>(): kotlin/Int // com.anatero.cmp.probe/ProbeApp.port.<get-port>|<get-port>(){}[0]
+    final val version // com.anatero.cmp.probe/ProbeApp.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.anatero.cmp.probe/ProbeApp.version.<get-version>|<get-version>(){}[0]
+}
+
+final class com.anatero.cmp.probe/ProbeRoute { // com.anatero.cmp.probe/ProbeRoute|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.anatero.cmp.probe/ProbeRoute.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val address // com.anatero.cmp.probe/ProbeRoute.address|{}address[0]
+        final fun <get-address>(): kotlin/String? // com.anatero.cmp.probe/ProbeRoute.address.<get-address>|<get-address>(){}[0]
+    final val screen // com.anatero.cmp.probe/ProbeRoute.screen|{}screen[0]
+        final fun <get-screen>(): kotlin/String // com.anatero.cmp.probe/ProbeRoute.screen.<get-screen>|<get-screen>(){}[0]
+}
+
+final class com.anatero.cmp.probe/ProbeScreen { // com.anatero.cmp.probe/ProbeScreen|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ..., kotlin/Boolean = ...) // com.anatero.cmp.probe/ProbeScreen.<init>|<init>(kotlin.String;kotlin.String?;kotlin.Boolean){}[0]
+
+    final val address // com.anatero.cmp.probe/ProbeScreen.address|{}address[0]
+        final fun <get-address>(): kotlin/String? // com.anatero.cmp.probe/ProbeScreen.address.<get-address>|<get-address>(){}[0]
+    final val screen // com.anatero.cmp.probe/ProbeScreen.screen|{}screen[0]
+        final fun <get-screen>(): kotlin/String // com.anatero.cmp.probe/ProbeScreen.screen.<get-screen>|<get-screen>(){}[0]
+    final val signIn // com.anatero.cmp.probe/ProbeScreen.signIn|{}signIn[0]
+        final fun <get-signIn>(): kotlin/Boolean // com.anatero.cmp.probe/ProbeScreen.signIn.<get-signIn>|<get-signIn>(){}[0]
+}
+
+final val com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeApp$stableprop // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeApp$stableprop|#static{}com_anatero_cmp_probe_ProbeApp$stableprop[0]
+final val com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeRoute$stableprop // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeRoute$stableprop|#static{}com_anatero_cmp_probe_ProbeRoute$stableprop[0]
+final val com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeScreen$stableprop // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeScreen$stableprop|#static{}com_anatero_cmp_probe_ProbeScreen$stableprop[0]
+
+final fun com.anatero.cmp.probe/Probe(com.anatero.cmp.probe/ProbeApp): com.anatero.cmp.probe/Probe // com.anatero.cmp.probe/Probe|Probe(com.anatero.cmp.probe.ProbeApp){}[0]
+final fun com.anatero.cmp.probe/ProbeRoot(com.anatero.cmp.probe/Probe, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.anatero.cmp.probe/ProbeRoot|ProbeRoot(com.anatero.cmp.probe.Probe;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeApp$stableprop_getter(): kotlin/Int // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeApp$stableprop_getter|com_anatero_cmp_probe_ProbeApp$stableprop_getter(){}[0]
+final fun com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeRoute$stableprop_getter(): kotlin/Int // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeRoute$stableprop_getter|com_anatero_cmp_probe_ProbeRoute$stableprop_getter(){}[0]
+final fun com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeScreen$stableprop_getter(): kotlin/Int // com.anatero.cmp.probe/com_anatero_cmp_probe_ProbeScreen$stableprop_getter|com_anatero_cmp_probe_ProbeScreen$stableprop_getter(){}[0]
