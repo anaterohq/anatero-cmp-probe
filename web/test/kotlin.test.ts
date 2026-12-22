@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { kotlinChanges, kotlinFields } from "../src/kotlin";
-import { StateRecorder } from "../src/state";
+import { kotlinChanges, kotlinFields } from "../src/kotlin.js";
+import { StateRecorder } from "../src/state.js";
 
 describe("kotlinFields", () => {
   it("reads a data class's toString by dotted path, as the Compose probe does", () => {

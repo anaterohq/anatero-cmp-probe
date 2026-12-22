@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import * as debug from "../src/index";
-import * as release from "../src/noop";
+import * as debug from "../src/index.js";
+import * as release from "../src/noop.js";
 
 describe("noop", () => {
   it("has the same API as the debug entry", () => {

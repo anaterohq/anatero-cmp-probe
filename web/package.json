@@ -1,6 +1,6 @@
 {
   "name": "@anatero/probe-web",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets an agent see and drive a running web app (React first) with probe: the current screen, the back stack, screen views, analytics events and state. Debug builds only.",
   "license": "Apache-2.0",
   "repository": {
@@ -27,7 +27,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build",
+    "check:node": "node --input-type=module -e \"Promise.all([import('@anatero/probe-web'), import('@anatero/probe-web/noop')]).then(all => { if (all.some(m => typeof m.ProbeRoot !== 'function')) throw new Error('ProbeRoot is missing') })\"",
+    "prepack": "npm run build && npm run check:node",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

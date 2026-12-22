@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changesOf, fieldsOf, StateRecorder } from "../src/state";
+import { changesOf, fieldsOf, StateRecorder } from "../src/state.js";
 
 describe("fieldsOf", () => {
   it("flattens plain objects by dotted path, as text", () => {

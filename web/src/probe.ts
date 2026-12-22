@@ -1,4 +1,4 @@
-import { StateRecorder } from "./state";
+import { StateRecorder } from "./state.js";
 
 /** The app this is, for `appInfo`, and what probe's `pressBack` and `pressHome` do in it. */
 export interface ProbeApp {

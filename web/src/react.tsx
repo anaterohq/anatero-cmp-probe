@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { core, currentAddress, type ProbeApp, type ProbeScreen, type ScreenViews } from "./probe";
+import { core, currentAddress, type ProbeApp, type ProbeScreen, type ScreenViews } from "./probe.js";
 
 export interface ProbeRootProps {
   /** The app: its name and version, and what `pressBack` and `pressHome` do in it. */
