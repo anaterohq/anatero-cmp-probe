@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { matchesPattern, ProbeCore } from "../src/probe";
+import { matchesPattern, ProbeCore } from "../src/probe.js";
 
 function fresh(): ProbeCore {
   delete globalThis.__anateroProbe;

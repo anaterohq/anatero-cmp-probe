@@ -1,4 +1,4 @@
-import { kotlinChanges, kotlinFields } from "./kotlin";
+import { kotlinChanges, kotlinFields } from "./kotlin.js";
 
 /**
  * Every leaf of [value] by dotted path (`list.loading`), as text, the way probe compares fields: strings as they

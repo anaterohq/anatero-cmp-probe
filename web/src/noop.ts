@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { KotlinViewModels, ProbeApp, ProbeRoute, ProbeScreen, ScreenViews } from "./probe";
+import type { KotlinViewModels, ProbeApp, ProbeRoute, ProbeScreen, ScreenViews } from "./probe.js";
 
-export type { KotlinViewModels, ProbeApp, ProbeRoute, ProbeScreen, ScreenViews } from "./probe";
+export type { KotlinViewModels, ProbeApp, ProbeRoute, ProbeScreen, ScreenViews } from "./probe.js";
 
 export interface ProbeRootProps {
   app: ProbeApp;
