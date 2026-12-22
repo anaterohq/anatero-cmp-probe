@@ -2,21 +2,27 @@ name: release
 
 # A tag `v<version>` (the `version` in version.properties and web/package.json, bumped together) publishes everything
 # probe ships, so a project needs no Anatero token to use it:
-# - probe-model, probe and probe-noop to Maven Central, signed (secrets of the repo's `release` environment: CENTRAL_USERNAME,
-#   CENTRAL_PASSWORD, ORG_GPG_KEY, ORG_GPG_PASSPHRASE), from macOS for the Apple klibs;
+# - probe-model, probe and probe-noop to https://maven.anatero.com, signed, from macOS for the Apple klibs;
 # - the CLI, probe-<version>.zip with its SHA-256, on the GitHub release, which scripts/probe downloads;
 # - @anatero/probe-web to npm through trusted publishing: npm trusts this repo's release.yml (set on the package's
 #   settings page on npmjs.com), so there is no npm token, and npm adds provenance by itself.
 # AnateroProbe for iOS needs nothing: Swift Package Manager reads the tag through the root Package.swift.
+# Maven Central is apart, since Sonatype limits com.anatero's releases, files and megabytes a month: a person starts it, on
+# the release's tag, and it sends the same files:  gh workflow run release.yml --ref v<version>
+# The files are signed in the repo's `release` environment (secrets ORG_GPG_KEY and ORG_GPG_PASSPHRASE). maven.anatero.com
+# takes GitHub's own token for the job, so it has no key. Maven Central needs CENTRAL_USERNAME and CENTRAL_PASSWORD (a
+# Central Portal token for the com.anatero namespace).
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   check-version:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -27,7 +33,7 @@ jobs:
           npm="$(node -p "require('./web/package.json').version")"
           [ "$tag" = "$gradle" ] && [ "$tag" = "$npm" ] || { echo "tag $tag, version.properties $gradle, web $npm"; exit 1; }
 
-  maven-central:
+  build:
     needs: check-version
     runs-on: macos-latest
     environment: release
@@ -39,13 +45,50 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
-      - name: Publish probe-model, probe and probe-noop
+      - name: Build and sign probe-model, probe and probe-noop
         env:
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.ORG_GPG_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.ORG_GPG_PASSPHRASE }}
-        run: ./gradlew :probe-model:publishToMavenCentral :probe:publishToMavenCentral :probe-noop:publishToMavenCentral --no-configuration-cache
+        run: ./gradlew :probe-model:publishToMavenLocal :probe:publishToMavenLocal :probe-noop:publishToMavenLocal -Dmaven.repo.local=${{ runner.temp }}/release --no-configuration-cache
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  # Apart from the build, so only this job may ask GitHub for the token maven.anatero.com takes, and running it again
+  # after a failure sends the same files.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: release
+      - name: Upload to maven.anatero.com
+        uses: anaterohq/anatero-gradle-plugins/.github/actions/maven@0ff04da2ebb5df2aa150484918cbb70fed72e841
+        with:
+          folder: release
+
+  # Started by a person, on the release's tag. Sends the files maven.anatero.com has, and builds nothing.
+  maven-central:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 40
+    steps:
+      - name: Publish the release to Maven Central
+        uses: anaterohq/anatero-gradle-plugins/.github/actions/maven@0ff04da2ebb5df2aa150484918cbb70fed72e841
+        with:
+          to: central
+          central-username: ${{ secrets.CENTRAL_USERNAME }}
+          central-password: ${{ secrets.CENTRAL_PASSWORD }}
 
   cli:
     needs: check-version
