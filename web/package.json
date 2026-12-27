@@ -1,6 +1,6 @@
 {
   "name": "@anatero/probe-web",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Lets an agent see and drive a running web app (React first) with probe: the current screen, the back stack, screen views, analytics events and state. Debug builds only.",
   "license": "Apache-2.0",
   "repository": {

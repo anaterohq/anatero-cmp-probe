@@ -114,6 +114,7 @@ class ReportTest {
                 "durationMs" to steps[0]["durationMs"], "message" to null, "picture" to "tasks-create/wide/step-0.png",
                 "screen" to null, "buttons" to emptyList<Any?>(),
                 "pressed" to mapOf("id" to "next", "screen" to null, "picture" to null, "bounds" to null),
+                "videoMs" to null, "press" to null,
             ),
             steps[0],
         )
@@ -126,6 +127,27 @@ class ReportTest {
         assertEquals("skipped", other["status"])
         assertNull(other["size"])
         assertEquals(listOf("notRun", "notRun", "notRun"), (other["steps"] as List<Map<String, Any?>>).map { it["status"] })
+    }
+
+    @Test
+    @Suppress("UNCHECKED_CAST")
+    fun aPassingCaseKeepsItsVideoWithEachStepsMomentInIt() {
+        val root = Files.createTempDirectory("report").toFile()
+        val file = File("probe/flows/tasks/create.yaml")
+        val f = flow("name: Create a task\nsteps:\n  - tap: { id: next }\n  - assertVisible: { id: next }\n")
+        val dir = File(root, "${flowSlug(file)}/phone")
+        val presses = ArrayDeque(listOf(null, PressPoint(170.4, 44.6, 5_065), null, null))
+        val run = FlowRunner(FakeApp(), dir, pictures = true, takePress = { presses.removeFirst() }, log = {}).run(f)
+        val timed = run.copy(steps = run.steps.mapIndexed { i, s -> s.copy(startedAt = 5_000L + i * 100) })
+        val video = File(dir, "video.webm").apply { writeText("") }
+        val written = writeReport(root, Instant.EPOCH, Instant.EPOCH, listOf(CaseResult(file, f, Size.PHONE, CaseStatus.passed, 1, timed, video, videoStartedAt = 4_000)))
+
+        val case = (parseJsonObject(written.readText())["flows"] as List<Map<String, Any?>>)[0]
+        assertEquals("tasks-create/phone/video.webm", case["video"])
+        val steps = case["steps"] as List<Map<String, Any?>>
+        assertEquals(listOf<Any?>(1_000L, 1_100L), steps.map { it["videoMs"] })
+        assertEquals(mapOf("x" to 170L, "y" to 45L, "videoMs" to 1_065L), steps[0]["press"])
+        assertNull(steps[1]["press"])
     }
 
     /**

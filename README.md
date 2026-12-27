@@ -194,14 +194,15 @@ probe run-flow probe/flows/*.yaml --url http://localhost:8080 --server http://lo
 { "version": 2, "probe": "1.0.0", "startedAt": "…", "finishedAt": "…",
   "flows": [ { "file": "probe/flows/tasks/create.yaml", "name": "Create a task", "task": "PROJ-16",
       "size": "wide", "width": 1280, "height": 800, "status": "passed | failed | flaky | skipped",
-      "attempts": 1, "durationMs": 4210, "failedStep": null, "video": null,
+      "attempts": 1, "durationMs": 4210, "failedStep": null, "video": "tasks-create/wide/video.webm",
       "steps": [ …,
                  { "index": 1, "name": "Tap New task", "tool": "tap", "args": { "id": "new_task_button" },
                    "status": "passed | failed | notRun", "durationMs": 320, "message": null,
                    "picture": "tasks-create/wide/step-1.png", "screen": "task",
                    "buttons": [ { "id": "save_button", "x": 1040, "y": 24, "width": 96, "height": 40 } ],
                    "pressed": { "id": "new_task_button", "screen": "tasks", "picture": "tasks-create/wide/step-0.png",
-                                "bounds": { "x": 1100, "y": 24, "width": 140, "height": 40 } } } ],
+                                "bounds": { "x": 1100, "y": 24, "width": 140, "height": 40 } },
+                   "videoMs": 1840, "press": { "x": 1170, "y": 44, "videoMs": 1905 } } ],
       "navigationMap": { "screens": [ … ] },
       "failure": null } ],
   "screens": [ { "size": "wide", "screen": "tasks", "address": "#/tasks", "visited": true,
@@ -212,7 +213,8 @@ probe run-flow probe/flows/*.yaml --url http://localhost:8080 --server http://lo
 
 - **Steps.** A flow's `open:` is listed first, as `tool: "open"`, `args: {"address": …}`; `index` and `failedStep` count it. `args` is the step's map, or `{"value": …}` for a plain value (`pressKey: Enter`). Steps after a failure are `notRun`.
 - **Pictures** (PNG) follow every step that changes the screen: actions, keys, Back and Home, navigation, `open:`, `seed:`, the soft keyboard, the system actions, `waitForElement` and `waitForState`. Reads and checks take none, unless `screenshot: true`. A picture identical to the one before names the earlier file instead.
-- **A failed case** keeps a picture of the failed step, `failure.uiTree` (`dumpUiTree`), `failure.trace` (`dumpTrace`, null when the app reports no ViewModels) and `failure.logs`, and on the web its `video`. A flaky case keeps its passing attempt.
+- **A failed case** keeps a picture of the failed step, `failure.uiTree` (`dumpUiTree`), `failure.trace` (`dumpTrace`, null when the app reports no ViewModels) and `failure.logs`. A flaky case keeps its passing attempt.
+- **The video** (WebM, on the web): every case that ran keeps the one of the attempt that counts, passing or not. It is recorded at the case's own size, one pixel for each CSS pixel, as fast as the flow ran, so most steps go by in a blink: a player paces it with the report. A step's `videoMs` is where in the video it started, and `press` is where it pressed the page and when, for a press by id, text, role or point alike. Both are null for a step that never ran, and `press` for one that pressed nothing. They are right to within a few frames.
 - **A skipped case** has `size`, `width` and `height` null, `attempts` 0, and every step `notRun`. Against a desktop app, `size` is null too and the files go in `<slug>/app/`.
 - **The navigation map.** Each picture is read with `dumpUiTree` as it's taken: the step names the `screen` the app was on and lists its `buttons`, the navigation map's actions (an automation id, enabled, and a role a person acts on or an id ending in `_button`, `_row`, `_chip`...), with their bounds in the picture's own pixels. A picture's buttons are listed on the first step that kept it. A step that presses a button by id (`tap`, `doubleTap`, `longPress`, `setText`'s `into`) has `pressed`: the button, the screen it was pressed on, and where it was on that screen's last picture before the press (null when that picture didn't show it). A case keeps the app's `getNavigationMap` after it ran, as `navigationMap`.
 - **`screens`** merges it all per size, so an app can draw a screen's picture with a pin on each button: every screen the app declared (`reportScreens`) or showed, whether a flow reached it, the one of its pictures that shows the most buttons, and each button's bounds on it and the flows that pressed it. A button seen only on another picture of the screen, or pressed where no picture showed it, has `bounds` null.

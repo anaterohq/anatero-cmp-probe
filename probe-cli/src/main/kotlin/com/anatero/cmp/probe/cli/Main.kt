@@ -220,6 +220,7 @@ private fun runFlows(a: Args): Int {
         var attempt = 0
         var result: RunResult
         var video: File? = null
+        var videoStartedAt: Long? = null
         while (true) {
             attempt++
             if (attempt > 1) lines += "  ↻ attempt $attempt"
@@ -234,7 +235,7 @@ private fun runFlows(a: Args): Int {
                     Seeder { fixture, open -> seeds.seed(fixture).let { driver.seed(it.storage, it.cookies, it.open ?: open) } }
                 } else null
                 iosRunner?.relaunch()
-                result = FlowRunner(probe?.let { ProbeClient(it.port, token) } ?: a.client(), dir, pictures = report != null, seeder = seeder, log = { lines += it }).run(case.flow)
+                result = FlowRunner(probe?.let { ProbeClient(it.port, token) } ?: a.client(), dir, pictures = report != null, seeder = seeder, takePress = driver?.let { it::takePress }, log = { lines += it }).run(case.flow)
             } finally {
                 probe?.close()
                 driver?.close()
@@ -242,7 +243,11 @@ private fun runFlows(a: Args): Int {
             val recorded = driver?.videoPath()?.toFile()
             val last = result.passed || attempt > retries
             if (report != null) {
-                if (!result.passed && last && recorded?.isFile == true) video = File(dir, "video.webm").also { recorded.renameTo(it) }
+                // Every case keeps the video of the attempt that counts, passing or not: a person watches what was tested.
+                if (last && recorded?.isFile == true) {
+                    video = File(dir, "video.webm").takeIf { recorded.renameTo(it) }
+                    videoStartedAt = driver.videoStartedAt
+                }
                 File(dir, ".video").deleteRecursively()
             } else if (recorded != null) {
                 lines += "  Video: $recorded"
@@ -255,7 +260,7 @@ private fun runFlows(a: Args): Int {
             else -> CaseStatus.passed
         }
         synchronized(System.out) { lines.forEach(::println) }
-        return CaseResult(case.file, case.flow, case.size, status, attempt, result, video)
+        return CaseResult(case.file, case.flow, case.size, status, attempt, result, video, videoStartedAt)
     }
 
     val started = Instant.now()

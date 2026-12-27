@@ -74,6 +74,13 @@ class WebDriver(
             .apply { if (videoDir != null) setRecordVideoDir(videoDir).setRecordVideoSize(width, height) },
     )
     private val page: Page = context.newPage()
+
+    /** When the video's first frame was taken, or null without a video: it opens with the page, to within a few frames. */
+    val videoStartedAt: Long? = if (videoDir != null) System.currentTimeMillis() else null
+
+    /** The last press in the page, for the flow's report ([takePress]): the flow reads it from another thread. */
+    @Volatile
+    private var lastPress: PressPoint? = null
     private val logs = ConcurrentLinkedDeque<String>()
     private val map = NavigationMapRecorder()
 
@@ -186,13 +193,13 @@ class WebDriver(
             Tool.tap -> {
                 val t = target()
                 val before = currentScreen()
-                point(t).let { (x, y) -> page.mouse().click(x, y) }
+                pressPoint(t).let { (x, y) -> page.mouse().click(x, y) }
                 settle()
                 t.id?.let { map.led(before, it, currentScreen()) }
                 null
             }
-            Tool.doubleTap -> point(target()).let { (x, y) -> page.mouse().dblclick(x, y); settle(); null }
-            Tool.longPress -> point(target()).let { (x, y) ->
+            Tool.doubleTap -> pressPoint(target()).let { (x, y) -> page.mouse().dblclick(x, y); settle(); null }
+            Tool.longPress -> pressPoint(target()).let { (x, y) ->
                 page.mouse().move(x, y)
                 page.mouse().down()
                 page.waitForTimeout(LONG_PRESS_MS)
@@ -201,7 +208,7 @@ class WebDriver(
                 null
             }
             Tool.setText -> {
-                point(target()).let { (x, y) -> page.mouse().click(x, y) }
+                pressPoint(target()).let { (x, y) -> page.mouse().click(x, y) }
                 // Compose takes Control+A on every system; a DOM field on macOS selects all with Meta+A.
                 page.keyboard().press(if (domMode()) "ControlOrMeta+A" else "Control+A")
                 page.keyboard().press("Backspace")
@@ -466,6 +473,12 @@ class WebDriver(
         }
         return l.nth(target.index)
     }
+
+    /** Where [target] is pressed, noted as the last press just before the mouse goes down. */
+    private fun pressPoint(target: Target): Pair<Double, Double> = point(target).also { (x, y) -> lastPress = PressPoint(x, y, System.currentTimeMillis()) }
+
+    /** The last press since it was last taken, in the page's CSS pixels, which are the video's own; null when nothing was pressed. */
+    fun takePress(): PressPoint? = lastPress.also { lastPress = null }
 
     /** Where the video of this session is saved, once [close] has run. Null without a video folder. */
     fun videoPath(): Path? = page.video()?.path()
