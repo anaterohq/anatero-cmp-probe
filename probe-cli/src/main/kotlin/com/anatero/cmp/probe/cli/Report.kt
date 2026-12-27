@@ -2,6 +2,7 @@ package com.anatero.cmp.probe.cli
 
 import java.io.File
 import java.time.Instant
+import kotlin.math.roundToInt
 
 enum class CaseStatus { passed, failed, flaky, skipped }
 
@@ -17,6 +18,8 @@ data class CaseResult(
     val attempts: Int,
     val run: RunResult?,
     val video: File? = null,
+    /** When [video]'s first frame was taken: each step's moments in it are counted from here. */
+    val videoStartedAt: Long? = null,
 ) {
     /** What went wrong, for the summary. */
     val problem: String?
@@ -115,6 +118,7 @@ fun screensMap(dir: File, cases: List<CaseResult>): List<Map<String, Any?>> {
 private fun caseMap(dir: File, c: CaseResult): Map<String, Any?> {
     fun rel(f: File?): String? = f?.under(dir)
     val listed = HashSet<File>()
+    fun inVideo(at: Long?): Long? = c.videoStartedAt?.takeIf { c.video != null }?.let { start -> at?.let { (it - start).coerceAtLeast(0) } }
     val steps = c.run?.steps ?: buildList {
         c.flow.open?.let { add(StepResult(0, Flow.Step(FlowRunner.OPEN, it), StepStatus.notRun)) }
         c.flow.steps.forEach { add(StepResult(this.size, it, StepStatus.notRun)) }
@@ -147,6 +151,8 @@ private fun caseMap(dir: File, c: CaseResult): Map<String, Any?> {
                 "pressed" to s.pressed?.let { p ->
                     mapOf("id" to p.id, "screen" to p.screen, "picture" to rel(p.picture), "bounds" to p.bounds?.bounds())
                 },
+                "videoMs" to inVideo(s.startedAt),
+                "press" to s.press?.let { p -> mapOf("x" to p.x.roundToInt(), "y" to p.y.roundToInt(), "videoMs" to inVideo(p.at)) },
             )
         },
         "navigationMap" to c.run?.navigationMap,

@@ -147,7 +147,8 @@ data class Press(val id: String, val screen: String?, val picture: File?, val bo
 
 /**
  * How one step of one run went. [picture] is the screen after it, when the run keeps pictures, with what it shows in
- * [shot]. [pressed] is the button it pressed, when it pressed one by id.
+ * [shot]. [pressed] is the button it pressed, when it pressed one by id. [startedAt] is when it started, null when it
+ * never did, and [press] where and when it pressed the page, by id or not (the web only): a report places both in the video.
  */
 data class StepResult(
     val index: Int,
@@ -157,9 +158,14 @@ data class StepResult(
     val message: String? = null,
     val shot: Shot? = null,
     val pressed: Press? = null,
+    val startedAt: Long? = null,
+    val press: PressPoint? = null,
 ) {
     val picture: File? get() = shot?.picture
 }
+
+/** A press at [x], [y] in the page's CSS pixels, at the time [at]. */
+data class PressPoint(val x: Double, val y: Double, val at: Long)
 
 enum class StepStatus { passed, failed, notRun }
 
@@ -190,6 +196,8 @@ class FlowRunner(
     private val dir: File,
     private val pictures: Boolean = false,
     private val seeder: Seeder? = null,
+    /** The driver's last press, taken once ([WebDriver.takePress]); null for a driver that doesn't tell. */
+    private val takePress: (() -> PressPoint?)? = null,
     private val log: (String) -> Unit = ::println,
 ) {
     private var lastBytes: ByteArray? = null
@@ -219,21 +227,22 @@ class FlowRunner(
                 val skipped = runCatching { client.call(Tool.navigate, mapOf("address" to step.arg)) }.exceptionOrNull()
                 if (skipped != null) log("  · open ${step.arg} skipped: ${skipped.message}")
                 val shot = if (skipped == null) shot(i) else null
-                results += StepResult(i, step, StepStatus.passed, System.currentTimeMillis() - stepStarted, skipped?.let { "skipped: ${it.message}" }, shot)
+                results += StepResult(i, step, StepStatus.passed, System.currentTimeMillis() - stepStarted, skipped?.let { "skipped: ${it.message}" }, shot, startedAt = stepStarted)
                 continue
             }
             val n = if (flow.open != null) i else i + 1
             val label = "$n. ${step.name ?: step.tool}${step.arg?.let { ": ${describe(it)}" } ?: ""}"
             val pressed = press(step)
+            takePress?.invoke()
             try {
                 runStep(step.tool, step.arg, flow.open)
                 val shot = if (step.screenshot ?: changesScreen(step.tool)) shot(i) else null
-                results += StepResult(i, step, StepStatus.passed, System.currentTimeMillis() - stepStarted, shot = shot, pressed = pressed)
+                results += StepResult(i, step, StepStatus.passed, System.currentTimeMillis() - stepStarted, shot = shot, pressed = pressed, startedAt = stepStarted, press = takePress?.invoke())
                 log("  ✓ $label")
             } catch (e: Exception) {
                 val took = System.currentTimeMillis() - stepStarted
                 val shot = if (pictures) shot(i) else failedShot(n)
-                results += StepResult(i, step, StepStatus.failed, took, e.message ?: e.toString(), shot, pressed)
+                results += StepResult(i, step, StepStatus.failed, took, e.message ?: e.toString(), shot, pressed, stepStarted, takePress?.invoke())
                 log("  ✗ $label")
                 log("    ${e.message}")
                 shot?.let { log("    Screenshot: ${it.picture.path}") }
